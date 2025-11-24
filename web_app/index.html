@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Animal Classifier | Zebra, Panda & Crab Recognition</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos reales -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2 para alertas profesionales -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-brain logo-icon"></i>
+                <span>AI Classifier</span>
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <span class="stat-value" id="totalPredictions">0</span>
+                    <span class="stat-label">Predicciones</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="accuracy">--</span>
+                    <span class="stat-label">Confianza</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1 class="hero-title">
+                Clasificador de Animales
+                <span class="gradient-text">con Inteligencia Artificial</span>
+            </h1>
+            <p class="hero-description">
+                Sube una imagen y nuestros modelos de Deep Learning identificarán si es una
+                <span class="animal-tag zebra"><i class="fas fa-horse"></i> Zebra</span>
+                <span class="animal-tag panda"><i class="fas fa-paw"></i> Panda</span> o
+                <span class="animal-tag crab"><i class="fas fa-shrimp"></i> Cangrejo</span>
+            </p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-card">
+                <!-- Model Selection -->
+                <div class="model-selection">
+                    <h3>Selecciona el Modelo de IA</h3>
+                    <div class="model-grid">
+                        <label class="model-option" data-model="tf_con_tl">
+                            <input type="radio" name="model" value="tf_con_tl" checked>
+                            <div class="model-card">
+                                <div class="model-icon"><i class="fas fa-brain"></i></div>
+                                <div class="model-name">TensorFlow</div>
+                                <div class="model-desc">Con Transfer Learning</div>
+                                <div class="model-badge">Recomendado</div>
+                            </div>
+                        </label>
+                        <label class="model-option" data-model="tf_sin_tl">
+                            <input type="radio" name="model" value="tf_sin_tl">
+                            <div class="model-card">
+                                <div class="model-icon"><i class="fas fa-bolt"></i></div>
+                                <div class="model-name">TensorFlow</div>
+                                <div class="model-desc">Sin Transfer Learning</div>
+                            </div>
+                        </label>
+                        <label class="model-option" data-model="pt_con_tl">
+                            <input type="radio" name="model" value="pt_con_tl">
+                            <div class="model-card">
+                                <div class="model-icon"><i class="fas fa-fire"></i></div>
+                                <div class="model-name">PyTorch</div>
+                                <div class="model-desc">Con Transfer Learning</div>
+                            </div>
+                        </label>
+                        <label class="model-option" data-model="pt_sin_tl">
+                            <input type="radio" name="model" value="pt_sin_tl">
+                            <div class="model-card">
+                                <div class="model-icon"><i class="fas fa-cog"></i></div>
+                                <div class="model-name">PyTorch</div>
+                                <div class="model-desc">Sin Transfer Learning</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- File Upload -->
+                <div class="file-upload-section">
+                    <form id="uploadForm">
+                        <div class="drop-zone" id="dropZone">
+                            <input type="file" id="imageFile" name="file" accept="image/*" hidden>
+                            <div class="drop-zone-content">
+                                <svg class="upload-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                                <h3>Arrastra tu imagen aquí</h3>
+                                <p>o haz clic para seleccionar</p>
+                                <span class="file-info">JPG, PNG, JPEG (máx. 10MB)</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Image Preview -->
+                        <div id="imagePreview" class="image-preview hidden">
+                            <img id="previewImg" src="" alt="Preview">
+                            <button type="button" class="remove-image" id="removeImage">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <button type="submit" class="btn-classify" id="classifyBtn" disabled>
+                            <span class="btn-text">Clasificar Imagen</span>
+                            <span class="btn-loader hidden">
+                                <svg class="spinner" width="20" height="20" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" opacity="0.25"/>
+                                    <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                </svg>
+                                Procesando...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsContainer" class="results-container hidden">
+            <div class="results-card">
+                <h2 class="results-title">Resultados de Clasificación</h2>
+                
+                <div class="prediction-result">
+                    <div class="prediction-animal">
+                        <div class="animal-emoji" id="resultEmoji"><i class="fas fa-horse"></i></div>
+                        <div class="animal-name" id="resultName">Zebra</div>
+                        <div class="confidence-score" id="resultConfidence">95.3%</div>
+                    </div>
+                </div>
+
+                <div class="probabilities">
+                    <h3>Probabilidades por Clase</h3>
+                    <div class="probability-bars">
+                        <div class="probability-item">
+                            <div class="prob-header">
+                                <span class="prob-label"><i class="fas fa-shrimp"></i> Cangrejo</span>
+                                <span class="prob-value" id="probCrab">0%</span>
+                            </div>
+                            <div class="prob-bar">
+                                <div class="prob-fill crab" id="barCrab" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="probability-item">
+                            <div class="prob-header">
+                                <span class="prob-label"><i class="fas fa-paw"></i> Panda</span>
+                                <span class="prob-value" id="probPanda">0%</span>
+                            </div>
+                            <div class="prob-bar">
+                                <div class="prob-fill panda" id="barPanda" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="probability-item">
+                            <div class="prob-header">
+                                <span class="prob-label"><i class="fas fa-horse"></i> Zebra</span>
+                                <span class="prob-value" id="probZebra">0%</span>
+                            </div>
+                            <div class="prob-bar">
+                                <div class="prob-fill zebra" id="barZebra" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="model-info">
+                    <div class="info-item">
+                        <span class="info-label">Modelo utilizado:</span>
+                        <span class="info-value" id="modelUsed">--</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Tiempo de inferencia:</span>
+                        <span class="info-value" id="inferenceTime">--</span>
+                    </div>
+                </div>
+
+                <button class="btn-secondary" id="classifyAgain">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Clasificar otra imagen
+                </button>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message hidden">
+            <div class="error-content">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01"/>
+                </svg>
+                <span id="errorText">Error al procesar la imagen</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Desarrollado con TensorFlow, PyTorch y Flask | Transfer Learning con MobileNetV2 y ResNet18</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
